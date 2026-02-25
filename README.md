@@ -1,5 +1,7 @@
 # ◇ Synoptic
 
+**English** | [日本語](./README_ja.md)
+
 **AI-powered PDF structure visualization** — Drop a PDF, get an interactive structural analysis report.
 
 Synoptic analyzes PDF documents and visualizes their structure, citations, relationships, and summaries using AI.

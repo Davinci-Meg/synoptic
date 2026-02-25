@@ -19,7 +19,6 @@ coverage/
 /tmp/
 tsconfig.tsbuildinfo
 
-# Spec docs (internal only)
-SYNOPTIC_SPEC.md
-SYNOPTIC_V02_SPEC.md
+# Internal docs (specs, test PDFs)
+docs/
 .github/workflows/
