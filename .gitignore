@@ -22,3 +22,4 @@ tsconfig.tsbuildinfo
 # Spec docs (internal only)
 SYNOPTIC_SPEC.md
 SYNOPTIC_V02_SPEC.md
+.github/workflows/
