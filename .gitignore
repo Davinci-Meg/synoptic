@@ -1,0 +1,24 @@
+node_modules/
+.pnpm-store/
+packages/viewer/.next/
+packages/viewer/out/
+.env
+.env.local
+.env.*.local
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+npm-debug.log*
+pnpm-debug.log*
+coverage/
+/tmp/
+tsconfig.tsbuildinfo
+
+# Spec docs (internal only)
+SYNOPTIC_SPEC.md
+SYNOPTIC_V02_SPEC.md

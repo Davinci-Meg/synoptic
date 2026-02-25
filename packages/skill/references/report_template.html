@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synoptic Report - __DOC_TITLE__</title>
+<style>
+/* ── Reset & Variables ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3348;
+  --text: #e4e6f0;
+  --text-muted: #8b8fa8;
+  --accent: #6c8cff;
+  --accent-dim: #4a5a8f;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --orange: #fb923c;
+  --red: #f87171;
+  --purple: #a78bfa;
+  --cyan: #22d3ee;
+}
+
+html { font-size: 15px; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+/* ── Layout Shell ──────────────────────────────────────────── */
+.shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* ── Header ────────────────────────────────────────────────── */
+.header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 28px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent);
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
+}
+
+.logo-diamond {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.doc-title {
+  font-size: 1rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+  align-items: flex-end;
+  flex-direction: column;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.header-stats span {
+  white-space: nowrap;
+}
+
+/* ── Tab Bar ───────────────────────────────────────────────── */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+  font-weight: 500;
+}
+
+.tab-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.tab-btn.active {
+  background: var(--accent-dim);
+  color: #fff;
+}
+
+/* ── Tab Panels ────────────────────────────────────────────── */
+.tab-panel {
+  display: none;
+  animation: fadeIn 0.25s ease;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Cards ─────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 14px;
+}
+
+/* ── Tree (Structure Tab) ──────────────────────────────────── */
+.tree-root {
+  padding: 0;
+  list-style: none;
+}
+
+.tree-node {
+  margin: 0;
+}
+
+.tree-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tree-row:hover {
+  background: var(--surface2);
+}
+
+.tree-toggle {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+  margin-top: 3px;
+  user-select: none;
+}
+
+.tree-toggle.expanded {
+  transform: rotate(90deg);
+}
+
+.tree-toggle.leaf {
+  visibility: hidden;
+}
+
+.tree-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-title {
+  font-weight: 600;
+}
+
+.tree-title.level-1 {
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.tree-title.level-2 {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.tree-title.level-3 {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.tree-summary {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.tree-badges {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 0.72rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.badge-accent {
+  background: var(--accent-dim);
+  color: #fff;
+  border-color: transparent;
+}
+
+.badge-yellow {
+  background: rgba(250, 204, 21, 0.15);
+  color: var(--yellow);
+  border-color: rgba(250, 204, 21, 0.3);
+}
+
+.badge-cyan {
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--cyan);
+  border-color: rgba(34, 211, 238, 0.25);
+}
+
+.tree-children {
+  list-style: none;
+  padding-left: 24px;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.tree-children.collapsed {
+  max-height: 0 !important;
+  overflow: hidden;
+}
+
+/* ── Heatmap (Tab 2) ───────────────────────────────────────── */
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.heatmap-cell {
+  aspect-ratio: 0.71 / 1;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  position: relative;
+  cursor: default;
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.06);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  z-index: 2;
+}
+
+.heatmap-page-num {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+.heatmap-icons {
+  margin-top: 4px;
+  font-size: 0.78rem;
+}
+
+.heatmap-tooltip {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 1000;
+  display: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  line-height: 1.6;
+  max-width: 220px;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.legend-bar {
+  width: 180px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #4a5a8f, #6c8cff, #facc15, #fb923c, #f87171);
+}
+
+/* ── Citations (Tab 3) ─────────────────────────────────────── */
+.citation-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.citation-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent);
+  flex-shrink: 0;
+  min-width: 36px;
+}
+
+.citation-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.citation-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+  color: var(--text);
+}
+
+.citation-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.citation-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.citation-pages .badge {
+  font-size: 0.7rem;
+}
+
+.citation-count {
+  flex-shrink: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.empty-state-icon {
+  font-size: 2.4rem;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+/* ── Relationships Graph (Tab 4) ───────────────────────────── */
+.graph-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.graph-svg {
+  width: 100%;
+  display: block;
+}
+
+.graph-node-rect {
+  fill: var(--surface2);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  rx: 8;
+  ry: 8;
+  cursor: default;
+  transition: fill 0.15s;
+}
+
+.graph-node-rect:hover {
+  fill: var(--accent-dim);
+}
+
+.graph-node-text {
+  fill: var(--text);
+  font-size: 11px;
+  font-family: inherit;
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.graph-edge {
+  fill: none;
+  stroke-width: 1.8;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.graph-edge:hover {
+  opacity: 1;
+  stroke-width: 2.5;
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 12px 20px;
+  justify-content: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.graph-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-legend-line {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.graph-tooltip {
+  position: fixed;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 1000;
+  display: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+/* ── Summary (Tab 5) ───────────────────────────────────────── */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.summary-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.keyword-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.section-summary-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-summary-item:last-child {
+  border-bottom: none;
+}
+
+.section-summary-name {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.section-summary-text {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.section-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .shell { padding: 12px 10px 32px; }
+  .header { padding: 14px 16px; flex-direction: column; align-items: flex-start; }
+  .header-stats { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  .doc-title { border-left: none; padding-left: 0; margin-top: 4px; }
+  .tab-bar { padding: 6px 8px; }
+  .tab-btn { padding: 6px 12px; font-size: 0.82rem; }
+  .card { padding: 14px 16px; }
+  .heatmap-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; }
+  .citation-card { flex-direction: column; gap: 8px; }
+  .tree-children { padding-left: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ─── Header ─────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-diamond">&#9671;</span>
+        Synoptic
+      </div>
+      <div class="doc-title" id="docTitle">__DOC_TITLE__</div>
+    </div>
+    <div class="header-stats" id="headerStats">
+      <!-- Filled by JS -->
+    </div>
+  </header>
+
+  <!-- ─── Tab Bar ────────────────────────────────────────── -->
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="structure">&#x1F333; Structure</button>
+    <button class="tab-btn" data-tab="heatmap">&#x1F5FA;&#xFE0F; Heatmap</button>
+    <button class="tab-btn" data-tab="citations">&#x1F4CE; Citations</button>
+    <button class="tab-btn" data-tab="relationships">&#x1F517; Relationships</button>
+    <button class="tab-btn" data-tab="summary">&#x1F4DD; Summary</button>
+  </nav>
+
+  <!-- ─── Tab Panels ─────────────────────────────────────── -->
+  <section class="tab-panel active" id="panel-structure"></section>
+  <section class="tab-panel" id="panel-heatmap"></section>
+  <section class="tab-panel" id="panel-citations"></section>
+  <section class="tab-panel" id="panel-relationships"></section>
+  <section class="tab-panel" id="panel-summary"></section>
+</div>
+
+<!-- ─── Tooltips ───────────────────────────────────────────── -->
+<div class="heatmap-tooltip" id="heatmapTooltip"></div>
+<div class="graph-tooltip" id="graphTooltip"></div>
+
+<script>
+/* ================================================================
+   DATA  (placeholders replaced at build time by generate_report.py)
+   ================================================================ */
+const pageStats = __PAGE_STATS_DATA__;
+const analysisData = __ANALYSIS_DATA__;
+
+/* ================================================================
+   UTILITIES
+   ================================================================ */
+function esc(s) {
+  if (s == null) return "";
+  var d = document.createElement("div");
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+function formatNumber(n) {
+  if (n == null) return "0";
+  return Number(n).toLocaleString();
+}
+
+/* ================================================================
+   HEADER STATS
+   ================================================================ */
+(function renderHeader() {
+  var el = document.getElementById("headerStats");
+  var totalPages = 0, totalWords = 0, totalChars = 0;
+
+  if (pageStats && Array.isArray(pageStats.pages)) {
+    totalPages = pageStats.pages.length;
+    pageStats.pages.forEach(function(p) {
+      totalWords += (p.word_count || p.wordCount || 0);
+      totalChars += (p.char_count || p.charCount || 0);
+    });
+  } else if (pageStats && pageStats.total_pages != null) {
+    totalPages = pageStats.total_pages || 0;
+    totalWords = pageStats.total_words || pageStats.totalWords || 0;
+    totalChars = pageStats.total_chars || pageStats.totalChars || 0;
+  }
+
+  if (totalWords === 0 && totalChars > 0) {
+    totalWords = Math.round(totalChars / 5);
+  }
+
+  var readMin = Math.max(1, Math.round(totalWords / 250));
+
+  el.innerHTML =
+    "<span>" + formatNumber(totalPages) + " pages</span>" +
+    "<span>" + formatNumber(totalWords) + " words</span>" +
+    "<span>~" + readMin + " min</span>";
+})();
+
+/* ================================================================
+   TAB SWITCHING
+   ================================================================ */
+(function initTabs() {
+  var btns = document.querySelectorAll(".tab-btn");
+  btns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      btns.forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+      var panel = document.getElementById("panel-" + btn.getAttribute("data-tab"));
+      if (panel) panel.classList.add("active");
+    });
+  });
+})();
+
+/* ================================================================
+   TAB 1: STRUCTURE (TREE)
+   ================================================================ */
+(function renderStructure() {
+  var panel = document.getElementById("panel-structure");
+  var sections = [];
+
+  if (analysisData && analysisData.structure && Array.isArray(analysisData.structure.sections)) {
+    sections = analysisData.structure.sections;
+  }
+
+  if (sections.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F333;</div>No document structure detected.</div>';
+    return;
+  }
+
+  var ul = document.createElement("ul");
+  ul.className = "tree-root";
+
+  function buildNode(sec, level) {
+    var li = document.createElement("li");
+    li.className = "tree-node";
+
+    var row = document.createElement("div");
+    row.className = "tree-row";
+
+    var hasChildren = Array.isArray(sec.children) && sec.children.length > 0;
+
+    // Toggle arrow
+    var toggle = document.createElement("span");
+    toggle.className = "tree-toggle" + (hasChildren ? " expanded" : " leaf");
+    toggle.innerHTML = "&#x25B6;";
+
+    // Label area
+    var label = document.createElement("div");
+    label.className = "tree-label";
+
+    var lvl = Math.min(level, 3);
+    var titleEl = document.createElement("div");
+    titleEl.className = "tree-title level-" + lvl;
+    titleEl.textContent = sec.title || sec.heading || "Untitled";
+    label.appendChild(titleEl);
+
+    if (sec.summary) {
+      var sumEl = document.createElement("div");
+      sumEl.className = "tree-summary";
+      sumEl.textContent = sec.summary;
+      label.appendChild(sumEl);
+    }
+
+    // Badges
+    var badges = document.createElement("div");
+    badges.className = "tree-badges";
+
+    if (sec.page != null || sec.pageNumber != null || sec.start_page != null) {
+      var pg = sec.page || sec.pageNumber || sec.start_page;
+      var pgBadge = document.createElement("span");
+      pgBadge.className = "badge badge-accent";
+      pgBadge.textContent = "p." + pg;
+      badges.appendChild(pgBadge);
+    }
+
+    if (sec.char_count != null || sec.charCount != null || sec.characters != null) {
+      var cc = sec.char_count || sec.charCount || sec.characters || 0;
+      var ccBadge = document.createElement("span");
+      ccBadge.className = "badge";
+      ccBadge.textContent = formatNumber(cc) + " chars";
+      badges.appendChild(ccBadge);
+    }
+
+    row.appendChild(toggle);
+    row.appendChild(label);
+    row.appendChild(badges);
+    li.appendChild(row);
+
+    // Children
+    if (hasChildren) {
+      var childUl = document.createElement("ul");
+      childUl.className = "tree-children";
+      sec.children.forEach(function(child) {
+        childUl.appendChild(buildNode(child, level + 1));
+      });
+      li.appendChild(childUl);
+
+      // Toggle click
+      row.addEventListener("click", function() {
+        var isExpanded = toggle.classList.contains("expanded");
+        if (isExpanded) {
+          toggle.classList.remove("expanded");
+          childUl.classList.add("collapsed");
+        } else {
+          toggle.classList.add("expanded");
+          childUl.classList.remove("collapsed");
+        }
+      });
+    }
+
+    return li;
+  }
+
+  sections.forEach(function(sec) {
+    ul.appendChild(buildNode(sec, 1));
+  });
+
+  panel.appendChild(ul);
+})();
+
+/* ================================================================
+   TAB 2: HEATMAP
+   ================================================================ */
+(function renderHeatmap() {
+  var panel = document.getElementById("panel-heatmap");
+  var tooltip = document.getElementById("heatmapTooltip");
+  var pages = [];
+
+  if (pageStats && Array.isArray(pageStats.pages)) {
+    pages = pageStats.pages;
+  }
+
+  if (pages.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F5FA;&#xFE0F;</div>No page data available.</div>';
+    return;
+  }
+
+  // Compute density for each page if not present
+  var maxChars = 0;
+  pages.forEach(function(p) {
+    var cc = p.char_count || p.charCount || p.characters || 0;
+    if (cc > maxChars) maxChars = cc;
+  });
+
+  function getDensity(p) {
+    if (p.density != null) return p.density;
+    if (p.information_density != null) return p.information_density;
+    if (maxChars === 0) return 0;
+    var cc = p.char_count || p.charCount || p.characters || 0;
+    return cc / maxChars;
+  }
+
+  // Interpolate color based on density
+  function densityColor(d) {
+    d = Math.max(0, Math.min(1, d));
+    var r, g, b;
+    if (d < 0.4) {
+      // Blue range
+      var t = d / 0.4;
+      r = Math.round(74 + t * (108 - 74));
+      g = Math.round(90 + t * (140 - 90));
+      b = Math.round(143 + t * (255 - 143));
+    } else if (d < 0.7) {
+      // Blue to Yellow
+      var t = (d - 0.4) / 0.3;
+      r = Math.round(108 + t * (250 - 108));
+      g = Math.round(140 + t * (204 - 140));
+      b = Math.round(255 + t * (21 - 255));
+    } else {
+      // Yellow to Red
+      var t = (d - 0.7) / 0.3;
+      r = Math.round(250 + t * (248 - 250));
+      g = Math.round(204 + t * (113 - 204));
+      b = Math.round(21 + t * (113 - 21));
+    }
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  var grid = document.createElement("div");
+  grid.className = "heatmap-grid";
+
+  pages.forEach(function(p, i) {
+    var density = getDensity(p);
+    var cell = document.createElement("div");
+    cell.className = "heatmap-cell";
+    cell.style.background = densityColor(density);
+
+    var pageNum = document.createElement("div");
+    pageNum.className = "heatmap-page-num";
+    pageNum.textContent = p.page_number || p.pageNumber || (i + 1);
+    cell.appendChild(pageNum);
+
+    // Icons
+    var icons = "";
+    var hasFig = p.hasFigures || p.has_figures || p.figure_count > 0 || p.figureCount > 0 || false;
+    var hasTbl = p.hasTables || p.has_tables || p.table_count > 0 || p.tableCount > 0 || false;
+    if (hasFig) icons += "\uD83D\uDCC8";
+    if (hasTbl) icons += "\uD83D\uDCCA";
+    if (icons) {
+      var iconsEl = document.createElement("div");
+      iconsEl.className = "heatmap-icons";
+      iconsEl.textContent = icons;
+      cell.appendChild(iconsEl);
+    }
+
+    // Tooltip events
+    cell.addEventListener("mouseenter", function(e) {
+      var cc = p.char_count || p.charCount || p.characters || 0;
+      var lc = p.line_count || p.lineCount || p.lines || 0;
+      var pn = p.page_number || p.pageNumber || (i + 1);
+      tooltip.innerHTML =
+        "<strong>Page " + esc(pn) + "</strong><br>" +
+        "Characters: " + formatNumber(cc) + "<br>" +
+        "Lines: " + formatNumber(lc) + "<br>" +
+        "Density: " + Math.round(density * 100) + "%";
+      tooltip.style.display = "block";
+    });
+
+    cell.addEventListener("mousemove", function(e) {
+      tooltip.style.left = (e.clientX + 14) + "px";
+      tooltip.style.top = (e.clientY + 14) + "px";
+    });
+
+    cell.addEventListener("mouseleave", function() {
+      tooltip.style.display = "none";
+    });
+
+    grid.appendChild(cell);
+  });
+
+  panel.appendChild(grid);
+
+  // Legend
+  var legend = document.createElement("div");
+  legend.className = "heatmap-legend";
+  legend.innerHTML = '<span>Low</span><div class="legend-bar"></div><span>High</span>';
+  panel.appendChild(legend);
+})();
+
+/* ================================================================
+   TAB 3: CITATIONS
+   ================================================================ */
+(function renderCitations() {
+  var panel = document.getElementById("panel-citations");
+  var refs = [];
+  var inText = [];
+
+  if (analysisData && analysisData.citations) {
+    refs = analysisData.citations.references || [];
+    inText = analysisData.citations.inTextCitations || analysisData.citations.in_text_citations || [];
+  }
+
+  if (refs.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F4CE;</div>No citations detected.</div>';
+    return;
+  }
+
+  // Count citations and collect pages for each reference
+  function getCitationInfo(ref) {
+    var count = 0;
+    var citedPages = [];
+    var refId = ref.id || ref.label || ref.key;
+    inText.forEach(function(c) {
+      var cRefId = c.referenceId || c.reference_id || c.refId || c.id;
+      if (cRefId === refId) {
+        count++;
+        var pg = c.page || c.pageNumber || c.page_number;
+        if (pg != null && citedPages.indexOf(pg) === -1) {
+          citedPages.push(pg);
+        }
+      }
+    });
+    return { count: count, pages: citedPages };
+  }
+
+  refs.forEach(function(ref, i) {
+    var info = getCitationInfo(ref);
+    var card = document.createElement("div");
+    card.className = "citation-card";
+
+    // Label
+    var labelEl = document.createElement("div");
+    labelEl.className = "citation-label";
+    labelEl.textContent = ref.label || ("[" + (i + 1) + "]");
+
+    // Body
+    var body = document.createElement("div");
+    body.className = "citation-body";
+
+    var title = document.createElement("div");
+    title.className = "citation-title";
+    title.textContent = ref.title || "Untitled Reference";
+    body.appendChild(title);
+
+    var meta = document.createElement("div");
+    meta.className = "citation-meta";
+    var parts = [];
+    if (ref.authors) {
+      var authStr = Array.isArray(ref.authors) ? ref.authors.join(", ") : String(ref.authors);
+      parts.push(authStr);
+    }
+    if (ref.year) parts.push(String(ref.year));
+    meta.textContent = parts.join(" \u2022 ");
+    body.appendChild(meta);
+
+    // Cited pages
+    if (info.pages.length > 0) {
+      var pagesDiv = document.createElement("div");
+      pagesDiv.className = "citation-pages";
+      info.pages.forEach(function(pg) {
+        var b = document.createElement("span");
+        b.className = "badge";
+        b.textContent = "p." + pg;
+        pagesDiv.appendChild(b);
+      });
+      body.appendChild(pagesDiv);
+    }
+
+    // Count badge
+    var countDiv = document.createElement("div");
+    countDiv.className = "citation-count";
+    var countBadge = document.createElement("span");
+    countBadge.className = "badge" + (info.count >= 3 ? " badge-yellow" : "");
+    countBadge.textContent = info.count + "x cited";
+    countDiv.appendChild(countBadge);
+
+    card.appendChild(labelEl);
+    card.appendChild(body);
+    card.appendChild(countDiv);
+    panel.appendChild(card);
+  });
+})();
+
+/* ================================================================
+   TAB 4: RELATIONSHIPS (GRAPH)
+   ================================================================ */
+(function renderRelationships() {
+  var panel = document.getElementById("panel-relationships");
+  var tooltip = document.getElementById("graphTooltip");
+  var relationships = [];
+  var sections = [];
+
+  if (analysisData && analysisData.relationships && Array.isArray(analysisData.relationships.edges)) {
+    relationships = analysisData.relationships.edges;
+  } else if (analysisData && analysisData.relationships && Array.isArray(analysisData.relationships)) {
+    relationships = analysisData.relationships;
+  }
+
+  if (analysisData && analysisData.structure && Array.isArray(analysisData.structure.sections)) {
+    sections = analysisData.structure.sections;
+  }
+
+  if (relationships.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F517;</div>No relationships detected.</div>';
+    return;
+  }
+
+  // Collect unique node names
+  var nodeSet = {};
+  relationships.forEach(function(rel) {
+    var src = rel.source || rel.from;
+    var tgt = rel.target || rel.to;
+    if (src) nodeSet[src] = true;
+    if (tgt) nodeSet[tgt] = true;
+  });
+  var nodeNames = Object.keys(nodeSet);
+
+  if (nodeNames.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F517;</div>No relationship nodes found.</div>';
+    return;
+  }
+
+  // Layout parameters
+  var svgW = 800;
+  var svgH = Math.max(500, nodeNames.length * 60);
+  var nodeW = 140;
+  var nodeH = 36;
+  var cx = svgW / 2;
+  var cy = svgH / 2;
+  var rx = Math.min(svgW * 0.38, 340);
+  var ry = Math.min(svgH * 0.38, 220);
+
+  // Position nodes in ellipse
+  var nodes = {};
+  nodeNames.forEach(function(name, i) {
+    var angle = (2 * Math.PI * i) / nodeNames.length - Math.PI / 2;
+    nodes[name] = {
+      name: name,
+      x: cx + rx * Math.cos(angle),
+      y: cy + ry * Math.sin(angle)
+    };
+  });
+
+  // Edge colors
+  var typeColors = {
+    prerequisite: "#fb923c",
+    supports: "#4ade80",
+    contradicts: "#f87171",
+    extends: "#a78bfa",
+    references: "#8b8fa8"
+  };
+
+  function edgeColor(type) {
+    return typeColors[type] || typeColors.references;
+  }
+
+  // Build SVG
+  var container = document.createElement("div");
+  container.className = "graph-container";
+
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "graph-svg");
+  svg.setAttribute("viewBox", "0 0 " + svgW + " " + svgH);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  svg.style.minHeight = "400px";
+  svg.style.maxHeight = "600px";
+
+  // Defs - arrowheads for each type
+  var defs = document.createElementNS(ns, "defs");
+  Object.keys(typeColors).forEach(function(type) {
+    var marker = document.createElementNS(ns, "marker");
+    marker.setAttribute("id", "arrow-" + type);
+    marker.setAttribute("viewBox", "0 0 10 8");
+    marker.setAttribute("refX", "10");
+    marker.setAttribute("refY", "4");
+    marker.setAttribute("markerWidth", "8");
+    marker.setAttribute("markerHeight", "6");
+    marker.setAttribute("orient", "auto-start-reverse");
+    var poly = document.createElementNS(ns, "polygon");
+    poly.setAttribute("points", "0 0, 10 4, 0 8");
+    poly.setAttribute("fill", typeColors[type]);
+    marker.appendChild(poly);
+    defs.appendChild(marker);
+  });
+  svg.appendChild(defs);
+
+  // Draw edges
+  relationships.forEach(function(rel) {
+    var src = rel.source || rel.from;
+    var tgt = rel.target || rel.to;
+    var type = (rel.type || rel.relationship || "references").toLowerCase();
+    if (!nodes[src] || !nodes[tgt]) return;
+
+    var sn = nodes[src];
+    var tn = nodes[tgt];
+
+    // Compute edge endpoints on node borders
+    var dx = tn.x - sn.x;
+    var dy = tn.y - sn.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist === 0) return;
+
+    // Start/end offset from node center
+    var sx = sn.x + (dx / dist) * (nodeW / 2 + 4);
+    var sy = sn.y + (dy / dist) * (nodeH / 2 + 4);
+    var ex = tn.x - (dx / dist) * (nodeW / 2 + 12);
+    var ey = tn.y - (dy / dist) * (nodeH / 2 + 12);
+
+    // Curve offset perpendicular to the line
+    var mx = (sx + ex) / 2;
+    var my = (sy + ey) / 2;
+    var perpX = -(ey - sy) * 0.15;
+    var perpY = (ex - sx) * 0.15;
+    var ctrlX = mx + perpX;
+    var ctrlY = my + perpY;
+
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M" + sx + "," + sy + " Q" + ctrlX + "," + ctrlY + " " + ex + "," + ey);
+    path.setAttribute("class", "graph-edge");
+    path.setAttribute("stroke", edgeColor(type));
+    path.setAttribute("marker-end", "url(#arrow-" + type + ")");
+
+    // Tooltip
+    var label = rel.label || rel.description || type;
+    path.addEventListener("mouseenter", function(e) {
+      tooltip.textContent = label;
+      tooltip.style.display = "block";
+    });
+    path.addEventListener("mousemove", function(e) {
+      tooltip.style.left = (e.clientX + 14) + "px";
+      tooltip.style.top = (e.clientY + 14) + "px";
+    });
+    path.addEventListener("mouseleave", function() {
+      tooltip.style.display = "none";
+    });
+
+    svg.appendChild(path);
+  });
+
+  // Draw nodes
+  nodeNames.forEach(function(name) {
+    var n = nodes[name];
+
+    var g = document.createElementNS(ns, "g");
+
+    var rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("class", "graph-node-rect");
+    rect.setAttribute("x", n.x - nodeW / 2);
+    rect.setAttribute("y", n.y - nodeH / 2);
+    rect.setAttribute("width", nodeW);
+    rect.setAttribute("height", nodeH);
+    g.appendChild(rect);
+
+    // Truncate label
+    var displayName = name.length > 18 ? name.substring(0, 16) + "\u2026" : name;
+    var text = document.createElementNS(ns, "text");
+    text.setAttribute("class", "graph-node-text");
+    text.setAttribute("x", n.x);
+    text.setAttribute("y", n.y);
+    text.textContent = displayName;
+    g.appendChild(text);
+
+    svg.appendChild(g);
+  });
+
+  container.appendChild(svg);
+
+  // Legend
+  var legend = document.createElement("div");
+  legend.className = "graph-legend";
+  Object.keys(typeColors).forEach(function(type) {
+    var item = document.createElement("div");
+    item.className = "graph-legend-item";
+    var line = document.createElement("div");
+    line.className = "graph-legend-line";
+    line.style.background = typeColors[type];
+    var lbl = document.createElement("span");
+    lbl.textContent = type;
+    item.appendChild(line);
+    item.appendChild(lbl);
+    legend.appendChild(item);
+  });
+  container.appendChild(legend);
+
+  panel.appendChild(container);
+})();
+
+/* ================================================================
+   TAB 5: SUMMARY
+   ================================================================ */
+(function renderSummary() {
+  var panel = document.getElementById("panel-summary");
+
+  var overallSummary = "";
+  var keywords = [];
+  var sectionSummaries = [];
+
+  if (analysisData) {
+    // Support both analysisData.summary.overall (spec) and flat structures
+    if (analysisData.summary && typeof analysisData.summary === "object") {
+      overallSummary = analysisData.summary.overall || analysisData.summary.overallSummary || "";
+      keywords = analysisData.summary.keywords || [];
+      // Also collect section summaries from summary.sections
+      if (Array.isArray(analysisData.summary.sections)) {
+        analysisData.summary.sections.forEach(function(s) {
+          sectionSummaries.push({
+            name: s.id || s.title || "Untitled",
+            summary: s.summary || ""
+          });
+        });
+      }
+    } else {
+      overallSummary = analysisData.summary || analysisData.overall_summary || analysisData.overallSummary || "";
+      keywords = analysisData.keywords || [];
+    }
+    if (typeof keywords === "string") {
+      keywords = keywords.split(",").map(function(k) { return k.trim(); }).filter(Boolean);
+    }
+
+    // Collect section summaries from structure
+    if (analysisData.structure && Array.isArray(analysisData.structure.sections)) {
+      function collectSummaries(sections) {
+        sections.forEach(function(sec) {
+          if (sec.summary) {
+            sectionSummaries.push({
+              name: sec.title || sec.heading || "Untitled",
+              summary: sec.summary
+            });
+          }
+          if (Array.isArray(sec.children)) {
+            collectSummaries(sec.children);
+          }
+        });
+      }
+      collectSummaries(analysisData.structure.sections);
+    }
+  }
+
+  // Overall summary card
+  if (overallSummary) {
+    var card = document.createElement("div");
+    card.className = "summary-card";
+    var lbl = document.createElement("div");
+    lbl.className = "section-label";
+    lbl.textContent = "Overall Summary";
+    card.appendChild(lbl);
+    var txt = document.createElement("div");
+    txt.textContent = overallSummary;
+    card.appendChild(txt);
+    panel.appendChild(card);
+  }
+
+  // Keywords
+  if (keywords.length > 0) {
+    var kwCard = document.createElement("div");
+    kwCard.className = "card";
+    var kwLabel = document.createElement("div");
+    kwLabel.className = "section-label";
+    kwLabel.textContent = "Keywords";
+    kwCard.appendChild(kwLabel);
+
+    var kwContainer = document.createElement("div");
+    kwContainer.className = "summary-keywords";
+    keywords.forEach(function(kw) {
+      var pill = document.createElement("span");
+      pill.className = "keyword-pill";
+      pill.textContent = kw;
+      kwContainer.appendChild(pill);
+    });
+    kwCard.appendChild(kwContainer);
+    panel.appendChild(kwCard);
+  }
+
+  // Section summaries
+  if (sectionSummaries.length > 0) {
+    var secCard = document.createElement("div");
+    secCard.className = "card";
+    var secLabel = document.createElement("div");
+    secLabel.className = "section-label";
+    secLabel.textContent = "Section Summaries";
+    secCard.appendChild(secLabel);
+
+    sectionSummaries.forEach(function(s) {
+      var item = document.createElement("div");
+      item.className = "section-summary-item";
+      var nameEl = document.createElement("div");
+      nameEl.className = "section-summary-name";
+      nameEl.textContent = s.name;
+      item.appendChild(nameEl);
+      var txtEl = document.createElement("div");
+      txtEl.className = "section-summary-text";
+      txtEl.textContent = s.summary;
+      item.appendChild(txtEl);
+      secCard.appendChild(item);
+    });
+
+    panel.appendChild(secCard);
+  }
+
+  // Fallback empty
+  if (!overallSummary && keywords.length === 0 && sectionSummaries.length === 0) {
+    panel.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F4DD;</div>No summary data available.</div>';
+  }
+})();
+</script>
+</body>
+</html>

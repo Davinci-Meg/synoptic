@@ -1,0 +1,14 @@
+{
+  "name": "synoptic",
+  "version": "0.1.0",
+  "description": "PDF Structure Visualization — Analyze PDFs and generate interactive visual reports of document structure, citations, relationships, and summaries.",
+  "author": "",
+  "license": "MIT",
+  "homepage": "",
+  "skills": [
+    {
+      "path": ".",
+      "name": "synoptic"
+    }
+  ]
+}
